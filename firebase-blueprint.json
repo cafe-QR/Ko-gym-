@@ -1,0 +1,130 @@
+{
+  "entities": {
+    "GymProfile": {
+      "title": "Gym Profile & Sync Settings",
+      "description": "Gym branding, contact details, currency, Instagram handle, website URL, and JSON webhook sync configuration owned by one gym owner.",
+      "type": "object",
+      "properties": {
+        "gymName": { "type": "string", "description": "Display name of the gym (1-80 chars)." },
+        "tagline": { "type": "string", "description": "Short subtitle or motto (0-120 chars)." },
+        "phone": { "type": "string", "description": "Gym front desk phone number (0-30 chars)." },
+        "address": { "type": "string", "description": "Street address (0-160 chars)." },
+        "city": { "type": "string", "description": "City or neighborhood (0-60 chars)." },
+        "currencySymbol": { "type": "string", "description": "Currency symbol such as $, ₹, £, € (1-6 chars)." },
+        "instagramHandle": { "type": "string", "description": "Instagram handle or full URL (0-120 chars)." },
+        "websiteUrl": { "type": "string", "description": "Public gym website URL (0-300 chars)." },
+        "webhookUrl": { "type": "string", "description": "HTTPS webhook endpoint receiving JSON gym updates (0-500 chars)." },
+        "webhookSecret": { "type": "string", "description": "Optional Bearer token or webhook secret header (0-200 chars)." },
+        "lastWebsiteSyncAt": { "type": "number", "description": "Epoch millis of last successful website sync." },
+        "lastSyncStatus": { "type": "string", "description": "Human-readable last website sync status (0-160 chars)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." }
+      },
+      "required": ["gymName", "currencySymbol", "createdAt", "updatedAt"]
+    },
+    "MembershipPlan": {
+      "title": "Membership Plan",
+      "description": "Configurable membership package (e.g., Monthly, Quarterly, Annual).",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Plan display name (1-60 chars)." },
+        "price": { "type": "number", "description": "Plan fee (>= 0)." },
+        "durationDays": { "type": "integer", "description": "Validity length in days (1-3650)." },
+        "description": { "type": "string", "description": "Perks and inclusions (0-200 chars)." },
+        "active": { "type": "boolean", "description": "Whether plan is selectable for new members and included in website sync." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." }
+      },
+      "required": ["name", "price", "durationDays", "active", "createdAt", "updatedAt"]
+    },
+    "Member": {
+      "title": "Gym Member",
+      "description": "Member directory entry with active plan window and contact info.",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string", "description": "Member full name (1-100 chars)." },
+        "phone": { "type": "string", "description": "Contact phone for calls and WhatsApp reminders (0-30 chars)." },
+        "email": { "type": "string", "description": "Optional email address (0-120 chars)." },
+        "planId": { "type": "string", "description": "Linked membership plan ID (0-128 chars)." },
+        "planName": { "type": "string", "description": "Snapshot of membership plan name (0-80 chars)." },
+        "startDateMillis": { "type": "integer", "description": "Membership start date epoch millis." },
+        "expiryDateMillis": { "type": "integer", "description": "Membership expiry date epoch millis." },
+        "amountPaid": { "type": "number", "description": "Total/latest paid amount (>= 0)." },
+        "notes": { "type": "string", "description": "Optional coach/desk notes (0-400 chars)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." }
+      },
+      "required": ["fullName", "startDateMillis", "expiryDateMillis", "amountPaid", "createdAt", "updatedAt"]
+    },
+    "Payment": {
+      "title": "Membership Payment",
+      "description": "Recorded sale or membership renewal transaction.",
+      "type": "object",
+      "properties": {
+        "memberId": { "type": "string", "description": "Associated member document ID (0-128 chars)." },
+        "memberName": { "type": "string", "description": "Member full name snapshot (1-100 chars)." },
+        "planName": { "type": "string", "description": "Plan purchased or renewed (0-80 chars)." },
+        "amount": { "type": "number", "description": "Payment amount (>= 0)." },
+        "method": { "type": "string", "enum": ["CASH", "CARD", "UPI", "TRANSFER", "OTHER"] },
+        "note": { "type": "string", "description": "Optional receipt note (0-240 chars)." },
+        "paidAtMillis": { "type": "integer", "description": "Transaction timestamp epoch millis." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." }
+      },
+      "required": ["memberName", "amount", "method", "paidAtMillis", "createdAt"]
+    },
+    "Expense": {
+      "title": "Gym Expense",
+      "description": "Operating expense record used to compute net profit.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Short expense description (1-100 chars)." },
+        "category": { "type": "string", "enum": ["RENT", "SALARIES", "EQUIPMENT", "UTILITIES", "MAINTENANCE", "MARKETING", "OTHER"] },
+        "amount": { "type": "number", "description": "Expense amount (>= 0)." },
+        "incurredAtMillis": { "type": "integer", "description": "Expense date epoch millis." },
+        "notes": { "type": "string", "description": "Optional vendor or receipt notes (0-300 chars)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." }
+      },
+      "required": ["title", "category", "amount", "incurredAtMillis", "createdAt", "updatedAt"]
+    },
+    "Attendance": {
+      "title": "Daily Attendance Check-In",
+      "description": "Daily member arrival check-in log.",
+      "type": "object",
+      "properties": {
+        "memberId": { "type": "string", "description": "Member document ID (1-128 chars)." },
+        "memberName": { "type": "string", "description": "Member name snapshot (1-100 chars)." },
+        "dateKey": { "type": "string", "description": "Local date key in yyyy-MM-dd format." },
+        "checkedInAtMillis": { "type": "integer", "description": "Arrival timestamp epoch millis." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." }
+      },
+      "required": ["memberId", "memberName", "dateKey", "checkedInAtMillis", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/profile/{profileId}": {
+      "schema": { "$ref": "GymProfile" },
+      "description": "Owner-isolated gym profile and website sync configuration document (id: 'main')."
+    },
+    "/users/{userId}/plans/{planId}": {
+      "schema": { "$ref": "MembershipPlan" },
+      "description": "Owner-isolated gym membership plans."
+    },
+    "/users/{userId}/members/{memberId}": {
+      "schema": { "$ref": "Member" },
+      "description": "Owner-isolated gym member directory."
+    },
+    "/users/{userId}/payments/{paymentId}": {
+      "schema": { "$ref": "Payment" },
+      "description": "Owner-isolated membership sales and renewal ledger."
+    },
+    "/users/{userId}/expenses/{expenseId}": {
+      "schema": { "$ref": "Expense" },
+      "description": "Owner-isolated operating expenses for net profit calculation."
+    },
+    "/users/{userId}/attendance/{checkInId}": {
+      "schema": { "$ref": "Attendance" },
+      "description": "Owner-isolated daily attendance check-in records."
+    }
+  }
+}

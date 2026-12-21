@@ -1,0 +1,6 @@
+{
+  "name": "KO-GYM~",
+  "description": "Modern gym owner management app for members, memberships, daily check-ins, CSV import, sales and profit reports, WhatsApp reminders, and website webhook sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
